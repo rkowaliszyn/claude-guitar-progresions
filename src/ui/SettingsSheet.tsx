@@ -99,6 +99,9 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
       <label className="label" htmlFor="vol" style={{ display: 'block', marginTop: 10 }}>Głośność</label>
       <input id="vol" type="range" min={0} max={100} value={Math.round(settings.volume * 100)} onChange={(e) => st.setSettings({ volume: +e.target.value / 100 })} onPointerUp={() => metronome.preview()} />
 
+      <label className="label" htmlFor="cvol" style={{ display: 'block', marginTop: 10 }}>Głośność akordów</label>
+      <input id="cvol" type="range" min={0} max={100} value={Math.round(settings.chordVolume * 100)} onChange={(e) => st.setSettings({ chordVolume: +e.target.value / 100 })} />
+
       <h3>Granie</h3>
       <label className="row-set"><span>Pełny ekran automatycznie po ▶</span><input type="checkbox" checked={settings.autoFull} onChange={(e) => st.setSettings({ autoFull: e.target.checked })} /></label>
       <label className="row-set"><span>Panel oceny po Stop</span><input type="checkbox" checked={settings.savePanel} onChange={(e) => st.setSettings({ savePanel: e.target.checked })} /></label>

@@ -53,6 +53,7 @@ Spec zostawia otwarte kwestie. Wybrałem tak (łatwo zmienić, daj znać):
 
 - **Zakres**: zrobione v1 **i** v2 (sync, notatki MD, własne bloki i bicia), bo zamówienie brzmiało „wszystko". Poza zakresem zostają pozycje z „Później".
 - **Techniki** i karta **„Zadanie, 10 minut"**: usunięte (nie ma ich w specyfikacji ekranów). Tryb wyzwania z timerem nie istnieje.
+- **Dźwięk akordów** (odstępstwo od specyfikacji „Podkład: brak, tylko metronom"): na życzenie grane są power chordy (prym, kwinta, oktawa) zgodnie z progresją i biciem (akcenty, góry, palm mute). Domyślnie włączone. Przycisk 🎸 AKORDY/MUTE w pasku metronomu: wyciszone = słychać tylko metronom (podświetlanie działa dalej). Osobny przycisk KLIK włącza/wyłącza kliknięcia, a suwak „Głośność akordów" jest w ⚙. Brzmienie syntezowane, nie sprawdzone na słuch.
 - **Tap tempo**: nie ma (spec: „Później").
 - **Hosting**: osobne publiczne repo `claude-guitar-progresions`, GitHub Pages z GitHub Actions.
 - **Pełny ekran po ▶**: domyślnie wyłączony (opcja w ⚙). Przycisk „Pełny ekran" przy progresji uruchamia granie.
@@ -68,7 +69,7 @@ Spec zostawia otwarte kwestie. Wybrałem tak (łatwo zmienić, daj znać):
 
 ## Weryfikacja i czego nie sprawdzono
 
-Sprawdzone: 31 testów jednostkowych (w tym sync dwóch urządzeń, 409, tombstony, notatki), przepływy end-to-end w Chromium na rozmiarze telefonu (losowanie, zamki, granie, podświetlanie, tryb pełnoekranowy, zapis, Baza, bloki, bicia, trwałość po reloadzie, offline z service workerem, symulacja Pages pod podkatalogiem repo), tempo metronomu na zegarze audio (120 BPM → 8 ćwierćnut w 4,2 s).
+Sprawdzone: 35 testów jednostkowych (w tym sync dwóch urządzeń, 409, tombstony, notatki), przepływy end-to-end w Chromium na rozmiarze telefonu (losowanie, zamki, granie, podświetlanie, tryb pełnoekranowy, zapis, Baza, bloki, bicia, trwałość po reloadzie, offline z service workerem, symulacja Pages pod podkatalogiem repo), tempo metronomu na zegarze audio (120 BPM → 8 ćwierćnut w 4,2 s).
 
 **Nie sprawdzone** (brak takiej możliwości w środowisku):
 - sync z prawdziwym GitHubem (testy idą na fałszywym API; pierwszy prawdziwy sync zrób na świeżym tokenie i obejrzyj commity),

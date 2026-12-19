@@ -1,3 +1,5 @@
+import type { StrumEvent } from './plan';
+
 // Metronome: quarter notes, accent on 1. A lookahead scheduler books clicks on the AudioContext clock;
 // the timer only wakes the scheduler up. The playhead for highlighting is derived from the same clock,
 // so what you see is what you hear (minus the output latency).
@@ -43,6 +45,12 @@ export class Metronome {
   volume = 0.6;
   sound: ClickSound = 'wood';
   clickOn = true;
+  /** chords (power chords) on/off; off = metronome only */
+  chordsOn = true;
+  chordVolume = 0.7;
+  /** supplies the strums that fall inside a beat; called when the beat is booked */
+  planBeat: ((beatIdx: number) => StrumEvent[]) | null = null;
+  private chordGain: GainNode | null = null;
 
   /** Create/resume the context. Must be called from a user gesture (iOS). */
   unlock(): AudioContext {
@@ -52,9 +60,12 @@ export class Metronome {
       this.master = this.ctx.createGain();
       const comp = this.ctx.createDynamicsCompressor();
       this.master.connect(comp);
+      this.chordGain = this.ctx.createGain();
+      this.chordGain.connect(this.master);
       comp.connect(this.ctx.destination);
     }
     this.applyVolume();
+    this.applyChordVolume();
     if (this.ctx.state === 'suspended') void this.ctx.resume();
     // iOS: Web Audio is muted by the hardware silent switch. A playing <audio> element (and the "playback"
     // audio session where available) routes sound as media instead.
@@ -78,6 +89,13 @@ export class Metronome {
 
   private applyVolume() {
     if (this.master) this.master.gain.value = Math.max(0, Math.min(1, this.volume)) * 0.9;
+  }
+  private applyChordVolume() {
+    if (this.chordGain) this.chordGain.gain.value = Math.max(0, Math.min(1, this.chordVolume));
+  }
+  setChordVolume(v: number) {
+    this.chordVolume = v;
+    this.applyChordVolume();
   }
   setVolume(v: number) {
     this.volume = v;
@@ -131,6 +149,7 @@ export class Metronome {
       const dur = 60 / this.bpm;
       const idx = this.nextIdx;
       if (this.clickOn) this.hit(this.nextTime, idx % 4 === 0);
+      if (this.chordsOn && this.planBeat) for (const ev of this.planBeat(idx)) this.strum(this.nextTime + ev.offset * dur, ev);
       this.queue.push({ t: this.nextTime, idx, dur });
       this.nextTime += dur;
       this.nextIdx++;
@@ -153,6 +172,45 @@ export class Metronome {
     }
     if (!cur) return null;
     return { beat: cur.idx, frac: Math.max(0, Math.min(0.999, (now - cur.t) / cur.dur)) };
+  }
+
+  /** One guitar-like pluck: detuned saw + square through a low-pass, fast attack, exponential decay. */
+  private pluck(midi: number, t: number, gain: number, dur: number, cutoff: number) {
+    const ctx = this.ctx!;
+    const f = 440 * Math.pow(2, (midi - 69) / 12);
+    const o1 = ctx.createOscillator();
+    const o2 = ctx.createOscillator();
+    const lp = ctx.createBiquadFilter();
+    const env = ctx.createGain();
+    o1.type = 'sawtooth';
+    o2.type = 'square';
+    o1.frequency.value = f;
+    o2.frequency.value = f;
+    o2.detune.value = 6;
+    lp.type = 'lowpass';
+    lp.frequency.value = cutoff;
+    lp.Q.value = 0.7;
+    env.gain.setValueAtTime(0.0001, t);
+    env.gain.exponentialRampToValueAtTime(gain, t + 0.006);
+    env.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o1.connect(lp);
+    o2.connect(lp);
+    lp.connect(env);
+    env.connect(this.chordGain!);
+    o1.start(t);
+    o2.start(t);
+    o1.stop(t + dur + 0.03);
+    o2.stop(t + dur + 0.03);
+  }
+
+  /** Power chord strum: root, fifth and octave (upstrokes only the two upper notes, softer). Palm mute = short and dull. */
+  private strum(t: number, ev: StrumEvent) {
+    const root = 40 + ((((ev.pc - 40) % 12) + 12) % 12); // E2..D#3
+    const g = ev.hit === 'D' ? 0.09 : ev.hit === 'd' ? 0.065 : 0.04;
+    const notes = ev.hit === 'u' ? [root + 7, root + 12] : [root, root + 7, root + 12];
+    const dur = ev.pm ? 0.11 : 0.55;
+    const cutoff = ev.pm ? 900 : 1700;
+    notes.forEach((n, i) => this.pluck(n, t + i * 0.006, g, dur, cutoff)); // tiny stagger = strum feel
   }
 
   /** One-off preview of the current sound (settings). */

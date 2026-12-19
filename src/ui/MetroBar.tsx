@@ -44,6 +44,7 @@ export function MetroBar() {
   const bpm = useStore((s) => s.deck.bpm);
   const playing = useStore((s) => s.playing);
   const clickOn = useStore((s) => s.clickOn);
+  const chordsOn = useStore((s) => s.chordsOn);
   const [edit, setEdit] = useState(false);
   const [txt, setTxt] = useState('');
   const commit = () => {
@@ -75,8 +76,13 @@ export function MetroBar() {
           </button>
         )}
         <Step delta={1} label="Szybciej" />
+        <button type="button" className="clickbtn" aria-pressed={chordsOn} aria-label={chordsOn ? 'Wycisz akordy (zostaje sam metronom)' : 'Włącz dźwięk akordów'} onClick={() => useStore.getState().setChordsOn(!chordsOn)}>
+          <span className="ico">🎸</span>
+          <small>{chordsOn ? 'AKORDY' : 'MUTE'}</small>
+        </button>
         <button type="button" className="clickbtn" aria-pressed={clickOn} aria-label={clickOn ? 'Wyłącz klik metronomu' : 'Włącz klik metronomu'} onClick={() => useStore.getState().setClickOn(!clickOn)}>
-          {clickOn ? '🔊' : '🔇'}
+          <span className="ico">{clickOn ? '🔊' : '🔇'}</span>
+          <small>KLIK</small>
         </button>
         <button type="button" className="playbtn" aria-label={playing ? 'Stop' : 'Start'} onClick={togglePlay}>
           {playing ? '■' : '▶'}

@@ -14,6 +14,7 @@ export interface Settings {
   modes: Record<ModeId, boolean>;
   sound: ClickSound;
   volume: number; // 0..1
+  chordVolume: number; // 0..1
   autoFull: boolean; // enter the full-screen playing mode on play
   savePanel: boolean; // show the rating/note panel after stop
   repo: string;
@@ -41,6 +42,7 @@ const defaultSettings = (): Settings => ({
   modes: { ionian: true, dorian: true, phrygian: true, lydian: true, mixolydian: true, aeolian: true, locrian: false },
   sound: 'wood',
   volume: 0.6,
+  chordVolume: 0.7,
   autoFull: false,
   savePanel: true,
   repo: DEFAULT_REPO,
@@ -75,6 +77,7 @@ interface PlayPersist {
   locks: Locks;
   progOpts: ProgOpts;
   clickOn: boolean;
+  chordsOn: boolean;
 }
 const initialDeck = (): Deck => ({
   key: 'A',
@@ -84,7 +87,7 @@ const initialDeck = (): Deck => ({
   strum: { ...PRESETS[1] },
   bpm: 100,
 });
-const defaultPlay = (): PlayPersist => ({ deck: initialDeck(), locks: { key: false, prog: false, strum: false }, progOpts: { uniq: 0, len: 4 }, clickOn: true });
+const defaultPlay = (): PlayPersist => ({ deck: initialDeck(), locks: { key: false, prog: false, strum: false }, progOpts: { uniq: 0, len: 4 }, clickOn: true, chordsOn: true });
 
 export interface Store {
   ready: boolean;
@@ -94,6 +97,7 @@ export interface Store {
   locks: Locks;
   progOpts: ProgOpts;
   clickOn: boolean;
+  chordsOn: boolean;
   playing: boolean;
   fullscreen: boolean;
   saveOpen: boolean;
@@ -132,6 +136,7 @@ export interface Store {
   setStrum: (s: Strum) => void;
   setBpm: (v: number) => void;
   setClickOn: (b: boolean) => void;
+  setChordsOn: (b: boolean) => void;
   loadEntry: (e: Entry) => void;
   practiceBlock: (id: string | 'all') => boolean;
   clearCustom: () => void;
@@ -194,8 +199,8 @@ export function rollDeck(deck: Deck, locks: Locks, settings: Settings, progOpts:
 
 export const useStore = create<Store>()((set, get) => {
   const persistPlay = () => {
-    const { deck, locks, progOpts, clickOn } = get();
-    lsSet(LS_PLAY, { deck, locks, progOpts, clickOn } satisfies PlayPersist);
+    const { deck, locks, progOpts, clickOn, chordsOn } = get();
+    lsSet(LS_PLAY, { deck, locks, progOpts, clickOn, chordsOn } satisfies PlayPersist);
   };
   const commit = (partial: Partial<Store>, keys: DataKey[] = [], urgent = false) => {
     set(partial as Store);
@@ -305,6 +310,7 @@ export const useStore = create<Store>()((set, get) => {
     setStrum: (strum) => setDeck({ deck: { ...get().deck, strum: { ...strum } } }),
     setBpm: (v) => setDeck({ deck: { ...get().deck, bpm: clamp(Math.round(v) || 100, 30, 300) } }),
     setClickOn: (clickOn) => setDeck({ clickOn }),
+    setChordsOn: (chordsOn) => setDeck({ chordsOn }),
 
     loadEntry: (e) => {
       const s = get();

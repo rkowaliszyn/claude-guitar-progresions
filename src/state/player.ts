@@ -2,10 +2,17 @@
 import { create } from 'zustand';
 import { log } from '../lib/log';
 import { Metronome, locate } from '../lib/metronome';
+import { strumsForBeat } from '../lib/plan';
 import { resolveDeck } from './deck';
 import { useStore } from './store';
 
 export const metronome = new Metronome();
+
+// Chords follow the live deck, read when each beat is booked (about 0.2 s ahead).
+metronome.planBeat = (idx) => {
+  const { deck } = useStore.getState();
+  return strumsForBeat(resolveDeck(deck), deck.strum.cells, deck.strum.pm, idx);
+};
 
 /** Where the highlight is right now. Updated only when the position changes. */
 export const usePlayhead = create<{ active: boolean; bar: number; beat: number; step: number }>(() => ({ active: false, bar: 0, beat: 0, step: 0 }));
@@ -30,6 +37,8 @@ function syncEngine() {
   metronome.bpm = s.deck.bpm;
   metronome.sound = s.settings.sound;
   metronome.clickOn = s.clickOn;
+  metronome.chordsOn = s.chordsOn;
+  metronome.setChordVolume(s.settings.chordVolume);
   metronome.setVolume(s.settings.volume);
 }
 useStore.subscribe(syncEngine);
