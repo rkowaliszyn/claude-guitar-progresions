@@ -3,7 +3,7 @@ import { resolveDeck } from '../state/deck';
 import { startPlay } from '../state/player';
 import { usePlayhead } from '../state/player';
 import { allStrums, useStore } from '../state/store';
-import { MODES, MODE_IDS, TONICS, chordIndexAt, collapseNames, derive, powerChord, roman } from '../lib/theory';
+import { MAX_BARS, MODES, MODE_IDS, TONICS, VERSE_LEN, toVerses, chordIndexAt, collapseNames, derive, powerChord, roman } from '../lib/theory';
 import { strumToString } from '../lib/strums';
 import { Sheet } from './Sheet';
 import { StrumGrid } from './StrumGrid';
@@ -101,6 +101,31 @@ function ChordPicker({ bar, idx, onClose }: { bar: number; idx: number; onClose:
   );
 }
 
+function VersePanel({ v, count, onClose }: { v: number; count: number; onClose: () => void }) {
+  const deck = useStore((s) => s.deck);
+  const st = useStore.getState();
+  const full = deck.bars.length + VERSE_LEN > MAX_BARS;
+  return (
+    <Sheet title={`Wers ${v + 1}`} onClose={onClose}>
+      <div className="list-col">
+        <button type="button" className="opt wide" onClick={() => (st.rollVerse(v), onClose())}>
+          <span>Losuj ten wers</span>
+          <span className="rn">tylko ten rząd</span>
+        </button>
+        <button type="button" className="opt wide" disabled={full} onClick={() => (st.dupVerse(v), onClose())}>
+          <span>Powiel wers</span>
+          <span className="rn">{full ? 'limit' : 'kopia pod spodem'}</span>
+        </button>
+        <button type="button" className="opt wide danger" disabled={count <= 1} onClick={() => (st.removeVerse(v), onClose())}>
+          <span>Usuń wers</span>
+          <span className="rn">{count <= 1 ? 'ostatni' : ''}</span>
+        </button>
+      </div>
+      <p className="hint" style={{ marginTop: 10 }}>Wers to rząd {VERSE_LEN} taktów. Ręczna zmiana zamyka progresję 🔒, żeby Losuj jej nie nadpisał.</p>
+    </Sheet>
+  );
+}
+
 function StrumPicker({ onClose }: { onClose: () => void }) {
   const strums = useStore((s) => s.strums);
   const cur = useStore((s) => strumToString(s.deck.strum.cells));
@@ -124,14 +149,16 @@ export function PlayScreen() {
   const deck = useStore((s) => s.deck);
   const playing = useStore((s) => s.playing);
   const roll = useStore((s) => s.roll);
+  const showRoll = useStore((s) => s.settings.showRoll);
   const ph = usePlayhead();
-  const [panel, setPanel] = useState<null | 'key' | 'prog' | 'strum' | { bar: number; idx: number }>(null);
+  const [panel, setPanel] = useState<null | 'key' | 'prog' | 'strum' | { verse: number } | { bar: number; idx: number }>(null);
 
   const bars = resolveDeck(deck);
   const d = derive(deck.key, deck.mode);
   const live = playing && ph.active;
   const flat = collapseNames(bars.flatMap((b) => b.chords.map((c) => c.name)));
   const dense = bars.length > 4;
+  const verses = toVerses(bars);
 
   const pick = (bar: number, idx: number) => {
     if (deck.custom) return useStore.getState().showToast('Takty z bloku edytujesz w Bazie.');
@@ -185,23 +212,37 @@ export function PlayScreen() {
             <button type="button" className="btn small" onClick={() => useStore.getState().clearCustom()}>Wróć do losowania</button>
           </p>
         )}
-        <div className={'bars' + (bars.length <= 2 ? ' two' : '') + (dense ? ' dense' : '')}>
-          {bars.map((b, i) => {
-            const n = b.chords.length;
-            const curChord = live && ph.bar === i ? chordIndexAt(n, ph.beat) : -1;
-            return (
-              <div key={i} className={`bar s${Math.min(n, 4)}` + (live && ph.bar === i ? ' now' : '')}>
-                <span className="bar-num">{i + 1}</span>
-                {b.chords.map((c, j) => (
-                  <button key={j} type="button" className={'chord' + (curChord === j ? ' now' : '')} onClick={() => pick(i, j)} aria-label={`Takt ${i + 1}: ${c.name}`}>
-                    <span className="nm">{c.name}</span>
-                    {c.roman && <span className="rn">{c.roman}</span>}
-                  </button>
-                ))}
-              </div>
-            );
-          })}
-        </div>
+        {verses.map((vs, v) => (
+          <div key={v} className="verse">
+            <div className="verse-head">
+              <span className="verse-name">Wers {v + 1}</span>
+              <button type="button" className="verse-menu" aria-label={`Wers ${v + 1}: opcje`} onClick={() => (deck.custom ? useStore.getState().showToast('Takty z bloku edytujesz w Bazie.') : setPanel({ verse: v }))}>⋯</button>
+            </div>
+            <div className={'bars' + (vs.bars.length <= 2 ? ' two' : '') + (dense ? ' dense' : '')}>
+              {vs.bars.map((b, k) => {
+                const i = vs.start + k;
+                const n = b.chords.length;
+                const curChord = live && ph.bar === i ? chordIndexAt(n, ph.beat) : -1;
+                return (
+                  <div key={i} className={`bar s${Math.min(n, 4)}` + (live && ph.bar === i ? ' now' : '')}>
+                    <span className="bar-num">{i + 1}</span>
+                    {b.chords.map((c, j) => (
+                      <button key={j} type="button" className={'chord' + (curChord === j ? ' now' : '')} onClick={() => pick(i, j)} aria-label={`Takt ${i + 1}: ${c.name}`}>
+                        <span className="nm">{c.name}</span>
+                        {c.roman && <span className="rn">{c.roman}</span>}
+                      </button>
+                    ))}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        ))}
+        {!deck.custom && (
+          <button type="button" className="btn add-verse" disabled={bars.length + VERSE_LEN > MAX_BARS} onClick={() => useStore.getState().addVerse()}>
+            + Dodaj wers (4 takty)
+          </button>
+        )}
         <div className="power">Power chordy: <b>{flat.map(powerChord).join(' ')}</b></div>
       </section>
 
@@ -220,12 +261,15 @@ export function PlayScreen() {
         <StrumGrid cells={deck.strum.cells} now={live ? ph.step : null} />
       </section>
 
-      <button type="button" className="roll-btn" onClick={roll}>LOSUJ</button>
+      {showRoll && (
+        <button type="button" className="roll-btn" onClick={roll}>Losuj</button>
+      )}
 
       {panel === 'key' && <KeyPanel onClose={() => setPanel(null)} />}
       {panel === 'prog' && <ProgPanel onClose={() => setPanel(null)} />}
       {panel === 'strum' && <StrumPicker onClose={() => setPanel(null)} />}
-      {panel && typeof panel === 'object' && <ChordPicker bar={panel.bar} idx={panel.idx} onClose={() => setPanel(null)} />}
+      {panel && typeof panel === 'object' && 'verse' in panel && <VersePanel v={panel.verse} count={verses.length} onClose={() => setPanel(null)} />}
+      {panel && typeof panel === 'object' && 'bar' in panel && <ChordPicker bar={panel.bar} idx={panel.idx} onClose={() => setPanel(null)} />}
     </>
   );
 }

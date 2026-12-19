@@ -104,6 +104,7 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
 
       <h3>Granie</h3>
       <label className="row-set"><span>Pełny ekran automatycznie po ▶</span><input type="checkbox" checked={settings.autoFull} onChange={(e) => st.setSettings({ autoFull: e.target.checked })} /></label>
+      <label className="row-set"><span>Pokaż przycisk LOSUJ</span><input type="checkbox" checked={settings.showRoll} onChange={(e) => st.setSettings({ showRoll: e.target.checked })} /></label>
       <label className="row-set"><span>Panel oceny po Stop</span><input type="checkbox" checked={settings.savePanel} onChange={(e) => st.setSettings({ savePanel: e.target.checked })} /></label>
       <p className="hint">iPhone: jeśli metronom milczy, sprawdź przełącznik dzwonka z boku telefonu. Aplikacja próbuje grać mimo trybu cichego, ale nie na każdej wersji iOS się to udaje.</p>
 

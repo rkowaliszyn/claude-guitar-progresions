@@ -30,3 +30,20 @@ describe('strumsForBeat', () => {
     expect(strumsForBeat([], cells, false, 0)).toEqual([]);
   });
 });
+
+import { dupVerseBars, removeVerseBars, toVerses } from '../src/lib/theory';
+describe('verses', () => {
+  const bars = Array.from({ length: 6 }, (_, i) => i);
+  it('splits into rows of 4', () => {
+    expect(toVerses(bars).map((v) => v.bars)).toEqual([[0, 1, 2, 3], [4, 5]]);
+    expect(toVerses(bars).map((v) => v.start)).toEqual([0, 4]);
+  });
+  it('duplicates a verse right below it, within the limit', () => {
+    expect(dupVerseBars([0, 1, 2, 3], 0, (x) => x)).toEqual([0, 1, 2, 3, 0, 1, 2, 3]);
+    expect(dupVerseBars(Array.from({ length: 16 }, (_, i) => i), 0, (x) => x)).toHaveLength(16);
+  });
+  it('removes a verse but never the only one', () => {
+    expect(removeVerseBars(bars, 1)).toEqual([0, 1, 2, 3]);
+    expect(removeVerseBars([0, 1, 2, 3], 0)).toEqual([0, 1, 2, 3]);
+  });
+});

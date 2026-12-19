@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { stopPlay, usePlayhead } from '../state/player';
 import { resolveDeck } from '../state/deck';
 import { useStore } from '../state/store';
-import { chordIndexAt } from '../lib/theory';
+import { VERSE_LEN, chordIndexAt } from '../lib/theory';
 import { StrumGrid } from './StrumGrid';
 
 /** Full-screen playing mode: a board readable from arm's length. The only control is a big stop. */
@@ -49,7 +49,7 @@ export function FullScreenPlay() {
   return (
     <div className="fs" role="dialog" aria-label="Tryb grania">
       <div className="fs-top">
-        <span>Takt {bi + 1}/{bars.length}</span>
+        <span>{bars.length > VERSE_LEN ? `Wers ${Math.floor(bi / VERSE_LEN) + 1}/${Math.ceil(bars.length / VERSE_LEN)} · ` : ''}Takt {bi + 1}/{bars.length}</span>
         <span>{deck.bpm} BPM</span>
       </div>
       <div className="fs-stage">

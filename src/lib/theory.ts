@@ -304,3 +304,27 @@ export function transposeToFirst(text: string, target: string): string {
 export function shiftTonic(tonic: string, n: number): string {
   return transName(tonic, n, tonic.includes('#'));
 }
+
+/** A verse ("wers") is a row of up to this many bars. */
+export const VERSE_LEN = 4;
+export const MAX_BARS = 16;
+
+/** Splits a list of bars into verses of VERSE_LEN bars (the last one may be shorter). */
+export function toVerses<T>(bars: readonly T[]): { start: number; bars: T[] }[] {
+  const out: { start: number; bars: T[] }[] = [];
+  for (let i = 0; i < bars.length; i += VERSE_LEN) out.push({ start: i, bars: bars.slice(i, i + VERSE_LEN) });
+  return out;
+}
+
+/** Bar operations on verses, kept pure so they can be tested. */
+export function dupVerseBars<T>(bars: readonly T[], v: number, clone: (b: T) => T): T[] {
+  const start = v * VERSE_LEN;
+  const verse = bars.slice(start, start + VERSE_LEN);
+  if (!verse.length || bars.length + verse.length > MAX_BARS) return bars.slice();
+  return [...bars.slice(0, start + verse.length), ...verse.map(clone), ...bars.slice(start + verse.length)];
+}
+export function removeVerseBars<T>(bars: readonly T[], v: number): T[] {
+  const start = v * VERSE_LEN;
+  if (bars.length <= VERSE_LEN && start === 0) return bars.slice();
+  return [...bars.slice(0, start), ...bars.slice(start + VERSE_LEN)];
+}

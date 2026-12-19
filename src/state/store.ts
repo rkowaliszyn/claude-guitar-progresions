@@ -5,7 +5,7 @@ import { emptyMeta, type SyncMeta } from '../data/sync';
 import { log } from '../lib/log';
 import type { ClickSound } from '../lib/metronome';
 import { PRESETS, parseStrumText, strumToString, type Strum } from '../lib/strums';
-import { MODE_IDS, TONICS, parseBlock, pick, rollProgression, shiftTonic, type BarDegrees, type ModeId, type ProgOpts } from '../lib/theory';
+import { MODE_IDS, TONICS, VERSE_LEN, MAX_BARS, dupVerseBars, parseBlock, pick, removeVerseBars, rollProgression, shiftTonic, type BarDegrees, type ModeId, type ProgOpts } from '../lib/theory';
 import { ulid } from '../lib/ulid';
 import { deckFromEntry, entryFromDeck, signature, type Deck } from './deck';
 
@@ -15,6 +15,7 @@ export interface Settings {
   sound: ClickSound;
   volume: number; // 0..1
   chordVolume: number; // 0..1
+  showRoll: boolean; // show the LOSUJ button on the Graj screen
   autoFull: boolean; // enter the full-screen playing mode on play
   savePanel: boolean; // show the rating/note panel after stop
   repo: string;
@@ -43,6 +44,7 @@ const defaultSettings = (): Settings => ({
   sound: 'wood',
   volume: 0.6,
   chordVolume: 0.7,
+  showRoll: true,
   autoFull: false,
   savePanel: true,
   repo: DEFAULT_REPO,
@@ -133,6 +135,10 @@ export interface Store {
   setSplit: (bar: number, n: 1 | 2 | 4) => void;
   dupBar: (bar: number) => void;
   removeBar: (bar: number) => void;
+  addVerse: () => void;
+  dupVerse: (v: number) => void;
+  removeVerse: (v: number) => void;
+  rollVerse: (v: number) => void;
   setStrum: (s: Strum) => void;
   setBpm: (v: number) => void;
   setClickOn: (b: boolean) => void;
@@ -307,6 +313,37 @@ export const useStore = create<Store>()((set, get) => {
       if (s.deck.custom || s.deck.bars.length <= 1) return;
       setDeck({ deck: { ...s.deck, bars: s.deck.bars.filter((_, i) => i !== bar) }, locks: { ...s.locks, prog: true } });
     },
+    addVerse: () => {
+      const s = get();
+      if (s.deck.custom) return get().showToast('Takty z bloku edytujesz w Bazie.');
+      if (s.deck.bars.length + VERSE_LEN > MAX_BARS) return get().showToast(`Maksymalnie ${MAX_BARS / VERSE_LEN} wersy.`);
+      const verse = rollProgression(s.deck.mode, { ...s.progOpts, len: VERSE_LEN });
+      // pad a short last verse up to a full row first, so the new verse starts on a new row
+      const bars = s.deck.bars.slice();
+      while (bars.length % VERSE_LEN) bars.push(bars[bars.length - 1].slice());
+      setDeck({ deck: { ...s.deck, bars: [...bars, ...verse] }, locks: { ...s.locks, prog: true } });
+    },
+    dupVerse: (v) => {
+      const s = get();
+      if (s.deck.custom) return;
+      if (s.deck.bars.length + Math.min(VERSE_LEN, s.deck.bars.length - v * VERSE_LEN) > MAX_BARS) return get().showToast(`Maksymalnie ${MAX_BARS / VERSE_LEN} wersy.`);
+      setDeck({ deck: { ...s.deck, bars: dupVerseBars(s.deck.bars, v, (b) => b.slice()) }, locks: { ...s.locks, prog: true } });
+    },
+    removeVerse: (v) => {
+      const s = get();
+      if (s.deck.custom) return;
+      setDeck({ deck: { ...s.deck, bars: removeVerseBars(s.deck.bars, v) }, locks: { ...s.locks, prog: true } });
+    },
+    rollVerse: (v) => {
+      const s = get();
+      if (s.deck.custom) return;
+      const start = v * VERSE_LEN;
+      const n = Math.min(VERSE_LEN, s.deck.bars.length - start);
+      if (n <= 0) return;
+      const fresh = rollProgression(s.deck.mode, { ...s.progOpts, len: n === 2 ? 2 : 4 }).slice(0, n);
+      const bars = s.deck.bars.map((b, i) => (i >= start && i < start + n ? fresh[i - start] : b));
+      setDeck({ deck: { ...s.deck, bars }, locks: { ...s.locks, prog: true } });
+    },
     setStrum: (strum) => setDeck({ deck: { ...get().deck, strum: { ...strum } } }),
     setBpm: (v) => setDeck({ deck: { ...get().deck, bpm: clamp(Math.round(v) || 100, 30, 300) } }),
     setClickOn: (clickOn) => setDeck({ clickOn }),
@@ -423,7 +460,7 @@ export const useStore = create<Store>()((set, get) => {
 
 /** Load persisted state. Call once before first render. */
 export async function initStore(): Promise<void> {
-  const settings = lsGet<Settings>(LS_SETTINGS, defaultSettings());
+  const settings = { ...defaultSettings(), ...lsGet<Partial<Settings>>(LS_SETTINGS, {}) } as Settings;
   settings.modes = { ...defaultSettings().modes, ...settings.modes };
   const play = lsGet<PlayPersist>(LS_PLAY, defaultPlay());
   const [history, saved, blocks, strums, notes, syncMeta] = await Promise.all([

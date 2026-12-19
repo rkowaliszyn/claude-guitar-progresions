@@ -125,7 +125,7 @@ button.hit { cursor: pointer; }
 .strum-name { font-size: 15px; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .tag { font: 500 11px/1 var(--fm); padding: 4px 6px; border-radius: 6px; border: 1px solid var(--line); color: var(--muted); }
 
-.roll-btn { min-height: 60px; font: 700 26px/1 var(--fd); letter-spacing: 0.04em; border-radius: 14px; border: 0; background: var(--accent); color: var(--accent-ink); width: 100%; }
+.roll-btn { min-height: 44px; font: 600 18px/1 var(--fd); letter-spacing: 0.04em; border-radius: 12px; border: 1px solid var(--line); background: transparent; color: var(--muted); width: 100%; }
 .roll-btn:active { transform: translateY(1px); }
 
 /* metronome bar + nav */
@@ -244,3 +244,11 @@ input[type='checkbox'] { width: 22px; height: 22px; accent-color: var(--accent);
 }
 
 .log { width: 100%; min-height: 240px; font: 400 12px/1.4 var(--fm); background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 8px; }
+
+/* verses */
+.verse + .verse { margin-top: 10px; }
+.verse-head { display: flex; align-items: center; justify-content: space-between; margin: 0 0 4px; }
+.verse-name { font: 500 11px/1 var(--fm); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.verse-menu { border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 8px; min-width: 44px; min-height: 32px; font: 700 18px/1 var(--fd); }
+.add-verse { width: 100%; margin-top: 12px; min-height: 48px; }
+.add-verse:disabled { opacity: 0.4; }
