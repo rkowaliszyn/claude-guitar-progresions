@@ -279,9 +279,14 @@ export function PlayScreen() {
         <StrumGrid cells={deck.strum.cells} now={live ? ph.step : null} />
       </section>
 
-      {showRoll && (
-        <button type="button" className="roll-btn" onClick={roll}>Losuj</button>
-      )}
+      <div className="action-row">
+        {showRoll && (
+          <button type="button" className="roll-btn" onClick={roll}>Losuj</button>
+        )}
+        <button type="button" className="save-btn" onClick={() => (useStore.getState().ensureHistory(), useStore.getState().setSaveOpen(true))}>
+          ⭐ Zapisz
+        </button>
+      </div>
 
       {panel === 'key' && <KeyPanel onClose={() => setPanel(null)} />}
       {panel === 'prog' && <ProgPanel onClose={() => setPanel(null)} />}

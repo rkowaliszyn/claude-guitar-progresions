@@ -17,7 +17,6 @@ export interface Settings {
   chordVolume: number; // 0..1
   showRoll: boolean; // show the LOSUJ button on the Graj screen
   autoFull: boolean; // enter the full-screen playing mode on play
-  savePanel: boolean; // show the rating/note panel after stop
   repo: string;
   branch: string;
   dir: string;
@@ -46,7 +45,6 @@ const defaultSettings = (): Settings => ({
   chordVolume: 0.7,
   showRoll: true,
   autoFull: false,
-  savePanel: true,
   repo: DEFAULT_REPO,
   branch: 'main',
   dir: DEFAULT_DIR,

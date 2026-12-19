@@ -89,8 +89,6 @@ export function stopPlay(): void {
   s.syncHistoryBpm();
   s.setFullscreen(false);
   log('stop po', sec.toFixed(1) + ' s');
-  // Stop opens the save panel, unless it was only a moment of testing the tempo.
-  if (s.settings.savePanel && sec >= 5) s.setSaveOpen(true);
 }
 
 /** While playing: continue from the start of `bar` (0-based). */

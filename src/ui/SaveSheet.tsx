@@ -3,7 +3,7 @@ import { summarize } from '../state/deck';
 import { useStore } from '../state/store';
 import { Sheet } from './Sheet';
 
-/** Shown right after Stop: one tap on 👍 saves, 👎 rejects, the note is optional. */
+/** Opened on demand by the "Zapisz" button: one tap on 👍 saves, 👎 rejects, the note is optional. */
 export function SaveSheet() {
   const id = useStore((s) => s.currentId);
   const entry = useStore((s) => s.history.find((e) => e.id === id && !e.deleted));

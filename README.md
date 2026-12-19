@@ -24,7 +24,7 @@ VITE_BASE=/ npm run build && VITE_BASE=/ npx vite preview   # podgląd pod /
 | Graj | Tonacja+tryb (chip), progresja (tap w takt/akord, podział taktu 1/2/4), bicie 8/16, power chordy, Losuj z zamkami 🔒, sticky pasek metronomu (−/BPM/+/klik/play), podświetlanie taktu i uderzenia, tryb pełnoekranowy z Wake Lock |
 | Historia | Wpis przy pierwszym play danego zestawu, ★ przenosi do Bazy, tap wczytuje do Graj |
 | Baza | Zapisane (filtry, notatka, wniosek, ocena, wczytaj, usuń), Bloki (parser linii, ±1, „pierwszy akord na", Ćwicz blok, Wczytaj całość), Bicia (edytor 8/16, tekst, palm mute, „Użyj w Graj") |
-| ⚙ | Motyw, tryby w losowaniu, dźwięk (5) i głośność metronomu, pełny ekran po ▶, panel oceny, repo/gałąź/katalog, token i status sync, eksport TSV/JSON |
+| ⚙ | Motyw, tryby w losowaniu, dźwięk (5) i głośność metronomu, pełny ekran po ▶, repo/gałąź/katalog, token i status sync, eksport TSV/JSON |
 | Ukryte | 5 tapnięć w tytuł: dziennik zdarzeń |
 
 Klawiatura (i pedały Bluetooth): spacja play/stop, `R` losuj, ↑/↓ tempo ±1.
@@ -61,7 +61,7 @@ Spec zostawia otwarte kwestie. Wybrałem tak (łatwo zmienić, daj znać):
 - **Tap tempo**: nie ma (spec: „Później").
 - **Hosting**: osobne publiczne repo `claude-guitar-progresions`, GitHub Pages z GitHub Actions.
 - **Pełny ekran po ▶**: domyślnie wyłączony (opcja w ⚙). Przycisk „Pełny ekran" przy progresji uruchamia granie.
-- **Panel zapisu po Stop** pojawia się, gdy grałeś ≥ 5 s (żeby nie wyskakiwał po sprawdzeniu tempa). Można go wyłączyć w ⚙.
+- **Zapis na żądanie**: nic nie wyskakuje po Stop. Przycisk „⭐ Zapisz" na ekranie Graj otwiera panel oceny i notatki (👍 zapisuje do Bazy, 👎 odrzuca).
 - **Ręczna edycja progresji zamyka ją 🔒**, żeby Losuj jej nie nadpisał. Zmiana liczby taktów lub unikalnych akordów w panelu losuje nową progresję, nawet gdy jest zamknięta.
 - **„Ćwicz blok"/„Wczytaj całość"** zamykają progresję i od razu uruchamiają metronom. „Wróć do losowania" wraca do trybu generowanego.
 - 👍 zapisuje wpis do Bazy od razu (panel zostaje otwarty na ewentualną notatkę); 👎 odrzuca i zamyka; „Zapisz" zapisuje bez oceny.
