@@ -21,14 +21,19 @@ let startedAt = 0;
 let raf = 0;
 
 function loop() {
-  const s = useStore.getState();
-  const p = metronome.playhead();
-  if (p) {
-    const { bar, beat, step } = locate(p, resolveDeck(s.deck).length, s.deck.strum.cells.length);
-    const cur = usePlayhead.getState();
-    if (!cur.active || cur.bar !== bar || cur.beat !== beat || cur.step !== step) usePlayhead.setState({ active: true, bar, beat, step });
-  }
+  // schedule the next frame first: one bad frame must never end the highlight for the rest of the session
   raf = requestAnimationFrame(loop);
+  try {
+    const s = useStore.getState();
+    const p = metronome.playhead();
+    if (p) {
+      const { bar, beat, step } = locate(p, resolveDeck(s.deck).length, s.deck.strum.cells.length);
+      const cur = usePlayhead.getState();
+      if (!cur.active || cur.bar !== bar || cur.beat !== beat || cur.step !== step) usePlayhead.setState({ active: true, bar, beat, step });
+    }
+  } catch (e) {
+    log('highlight', String(e));
+  }
 }
 
 /** Mirror store values into the engine while it runs (tempo, volume, sound, click). */

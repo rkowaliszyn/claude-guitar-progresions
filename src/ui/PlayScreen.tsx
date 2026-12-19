@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { resolveDeck } from '../state/deck';
 import { seekToBar, startPlay } from '../state/player';
 import { usePlayhead } from '../state/player';
@@ -163,6 +163,18 @@ export function PlayScreen() {
   const flat = collapseNames(bars.flatMap((b) => b.chords.map((c) => c.name)));
   const dense = bars.length > 4;
   const verses = toVerses(bars);
+
+  // keep the playing bar on screen (long progressions have several verses and the page scrolls)
+  const curBar = live ? ph.bar : -1;
+  useEffect(() => {
+    if (curBar < 0) return;
+    const el = document.querySelectorAll('.bar')[curBar] as HTMLElement | undefined;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    const top = 60;
+    const bottom = window.innerHeight - 190; // sticky metronome bar + tab bar
+    if (r.top < top || r.bottom > bottom) el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }, [curBar]);
 
   const pick = (bar: number, idx: number) => {
     // while playing a tap means "continue from this bar"; when stopped it opens the chord picker
