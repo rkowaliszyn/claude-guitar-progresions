@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { resolveDeck } from '../state/deck';
-import { startPlay } from '../state/player';
+import { seekToBar, startPlay } from '../state/player';
 import { usePlayhead } from '../state/player';
 import { allStrums, useStore } from '../state/store';
 import { MAX_BARS, MODES, MODE_IDS, TONICS, VERSE_LEN, toVerses, chordIndexAt, collapseNames, derive, powerChord, roman } from '../lib/theory';
@@ -79,6 +79,10 @@ function ChordPicker({ bar, idx, onClose }: { bar: number; idx: number; onClose:
   return (
     <Sheet title={`Takt ${bar + 1}${b.length > 1 ? `, akord ${idx + 1}` : ''}`} onClose={onClose}>
       <div className="list-col">
+        <button type="button" className="opt wide" aria-pressed={b[idx] === 0} onClick={() => (st.setChord(bar, idx, 0), onClose())}>
+          <span style={{ font: '700 24px var(--fd)' }}>– pauza</span>
+          <span className="rn">cisza</span>
+        </button>
         {d.chordNames.map((name, i) => (
           <button key={i} type="button" className="opt wide" aria-pressed={b[idx] === i + 1} onClick={() => (st.setChord(bar, idx, i + 1), onClose())}>
             <span style={{ font: '700 24px var(--fd)' }}>{name}</span>
@@ -161,6 +165,8 @@ export function PlayScreen() {
   const verses = toVerses(bars);
 
   const pick = (bar: number, idx: number) => {
+    // while playing a tap means "continue from this bar"; when stopped it opens the chord picker
+    if (playing) return seekToBar(bar);
     if (deck.custom) return useStore.getState().showToast('Takty z bloku edytujesz w Bazie.');
     setPanel({ bar, idx });
   };
@@ -227,7 +233,7 @@ export function PlayScreen() {
                   <div key={i} className={`bar s${Math.min(n, 4)}` + (live && ph.bar === i ? ' now' : '')}>
                     <span className="bar-num">{i + 1}</span>
                     {b.chords.map((c, j) => (
-                      <button key={j} type="button" className={'chord' + (curChord === j ? ' now' : '')} onClick={() => pick(i, j)} aria-label={`Takt ${i + 1}: ${c.name}`}>
+                      <button key={j} type="button" className={'chord' + (curChord === j ? ' now' : '') + (c.rest ? ' rest' : '')} onClick={() => pick(i, j)} aria-label={`Takt ${i + 1}: ${c.name}`}>
                         <span className="nm">{c.name}</span>
                         {c.roman && <span className="rn">{c.roman}</span>}
                       </button>

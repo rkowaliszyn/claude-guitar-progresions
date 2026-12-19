@@ -113,6 +113,11 @@ export class Metronome {
     this.schedule();
   }
 
+  /** Jump so that the next booked beat is beat 1 of `bar` (the beat grid keeps running, so the tempo does not hiccup). */
+  seekBar(bar: number) {
+    if (this.running) this.nextIdx = Math.max(0, Math.floor(bar)) * 4;
+  }
+
   stop() {
     this.running = false;
     this.stopTimer();

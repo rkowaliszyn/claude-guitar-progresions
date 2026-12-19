@@ -144,6 +144,8 @@ export interface ChordRef {
   pc: number;
   /** Degree 1-7 when the chord comes from a generated progression. */
   degree?: number;
+  /** A rest (silence): degree 0 in a progression, "–" in text. Nothing is played. */
+  rest?: boolean;
   roman?: string;
 }
 export interface BarChords {
@@ -167,15 +169,23 @@ export function derive(tonic: string, mode: ModeId): Derived {
   return { names, qualities, scale: names, chordNames: names.map((n, i) => n + qualities[i]) };
 }
 
+/** Display/storage name of a rest. */
+export const REST = '–';
+export const isRestToken = (t: string) => /^[-–—]$/.test(t);
+
 export function resolveBars(tonic: string, mode: ModeId, bars: BarDegrees[]): BarChords[] {
   const d = derive(tonic, mode);
   return bars.map((degs) => ({
-    chords: degs.map((deg) => ({
-      name: d.chordNames[deg - 1],
-      pc: NPC[d.names[deg - 1]] ?? 0,
-      degree: deg,
-      roman: roman(deg, d.qualities[deg - 1]),
-    })),
+    chords: degs.map((deg): ChordRef =>
+      deg === 0
+        ? { name: REST, pc: 0, degree: 0, roman: 'pauza', rest: true }
+        : {
+            name: d.chordNames[deg - 1],
+            pc: NPC[d.names[deg - 1]] ?? 0,
+            degree: deg,
+            roman: roman(deg, d.qualities[deg - 1]),
+          },
+    ),
   }));
 }
 
@@ -198,6 +208,7 @@ export function powerChord(name: string): string {
 export interface ParsedChord {
   name: string;
   pc: number;
+  rest?: boolean;
 }
 export interface ParsedBar {
   chords: ParsedChord[];
@@ -239,7 +250,7 @@ export function parseBlock(text: string): { bars: ParsedBar[]; errs: string[] } 
       const cs: ParsedChord[] = [];
       let bad: string | null = null;
       toks.forEach((t) => {
-        const c = parseChord(t);
+        const c = isRestToken(t) ? { name: REST, pc: 0, rest: true } : parseChord(t);
         if (c) cs.push(c);
         else if (!bad) bad = t;
       });

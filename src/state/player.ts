@@ -88,4 +88,11 @@ export function stopPlay(): void {
   if (s.settings.savePanel && sec >= 5) s.setSaveOpen(true);
 }
 
+/** While playing: continue from the start of `bar` (0-based). */
+export function seekToBar(bar: number): void {
+  if (!useStore.getState().playing) return;
+  metronome.seekBar(bar);
+  log('skok do taktu', String(bar + 1));
+}
+
 export const togglePlay = () => (useStore.getState().playing ? stopPlay() : startPlay());

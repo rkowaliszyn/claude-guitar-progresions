@@ -56,6 +56,8 @@ Spec zostawia otwarte kwestie. Wybrałem tak (łatwo zmienić, daj znać):
 - **Dźwięk akordów** (odstępstwo od specyfikacji „Podkład: brak, tylko metronom"): na życzenie grane są power chordy (prym, kwinta, oktawa) zgodnie z progresją i biciem (akcenty, góry, palm mute). Domyślnie włączone. Przycisk 🎸 AKORDY/MUTE w pasku metronomu: wyciszone = słychać tylko metronom (podświetlanie działa dalej). Osobny przycisk KLIK włącza/wyłącza kliknięcia, a suwak „Głośność akordów" jest w ⚙. Brzmienie syntezowane, nie sprawdzone na słuch.
 - **Wersy**: progresja jest podzielona na wersy, czyli rzędy po 4 takty. „+ Dodaj wers" dopisuje nowy rząd (losowy w tej tonacji), a ⋯ przy wersie pozwala go wylosować osobno, powielić albo usunąć (maks. 4 wersy, 16 taktów). Ręczna zmiana zamyka progresję 🔒. W trybie pełnoekranowym widać „Wers X/Y".
 - **Przycisk Losuj**: mały, nie główny, żeby nie wciskać go przypadkiem. W ⚙ można go całkiem schować („Pokaż przycisk LOSUJ"). Losowanie zostaje w panelu „Takty ⋯" i w zmianie trybu.
+- **Pauza**: w wyborze akordu pierwsza pozycja „– pauza" daje ciszę w tym takcie (lub w połowie/ćwiartce taktu). Metronom gra dalej. W tekście bloków pauzą jest samotny myślnik `-` (np. `Am -`).
+- **Dotknięcie taktu**: gdy gra metronom, dotknięcie taktu przeskakuje do jego początku (od najbliższej miary). Gdy jest zatrzymany, otwiera wybór akordu.
 - **Tap tempo**: nie ma (spec: „Później").
 - **Hosting**: osobne publiczne repo `claude-guitar-progresions`, GitHub Pages z GitHub Actions.
 - **Pełny ekran po ▶**: domyślnie wyłączony (opcja w ⚙). Przycisk „Pełny ekran" przy progresji uruchamia granie.
@@ -71,7 +73,7 @@ Spec zostawia otwarte kwestie. Wybrałem tak (łatwo zmienić, daj znać):
 
 ## Weryfikacja i czego nie sprawdzono
 
-Sprawdzone: 38 testów jednostkowych (w tym sync dwóch urządzeń, 409, tombstony, notatki), przepływy end-to-end w Chromium na rozmiarze telefonu (losowanie, zamki, granie, podświetlanie, tryb pełnoekranowy, zapis, Baza, bloki, bicia, trwałość po reloadzie, offline z service workerem, symulacja Pages pod podkatalogiem repo), tempo metronomu na zegarze audio (120 BPM → 8 ćwierćnut w 4,2 s).
+Sprawdzone: 40 testów jednostkowych (w tym sync dwóch urządzeń, 409, tombstony, notatki), przepływy end-to-end w Chromium na rozmiarze telefonu (losowanie, zamki, granie, podświetlanie, tryb pełnoekranowy, zapis, Baza, bloki, bicia, trwałość po reloadzie, offline z service workerem, symulacja Pages pod podkatalogiem repo), tempo metronomu na zegarze audio (120 BPM → 8 ćwierćnut w 4,2 s).
 
 **Nie sprawdzone** (brak takiej możliwości w środowisku):
 - sync z prawdziwym GitHubem (testy idą na fałszywym API; pierwszy prawdziwy sync zrób na świeżym tokenie i obejrzyj commity),

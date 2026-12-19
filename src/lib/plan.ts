@@ -17,7 +17,7 @@ export function strumsForBeat(bars: readonly BarChords[], cells: readonly Hit[],
   const bar = bars[Math.floor(beatIdx / 4) % bars.length];
   const beat = beatIdx % 4;
   const chord = bar.chords[chordIndexAt(bar.chords.length, beat)];
-  if (!chord) return [];
+  if (!chord || chord.rest) return [];
   const per = cells.length / 4;
   const out: StrumEvent[] = [];
   for (let k = 0; k < per; k++) {

@@ -47,3 +47,22 @@ describe('verses', () => {
     expect(removeVerseBars([0, 1, 2, 3], 0)).toEqual([0, 1, 2, 3]);
   });
 });
+
+import { REST, parseBlock } from '../src/lib/theory';
+describe('rests', () => {
+  it('degree 0 resolves to a silent chord', () => {
+    const bars = resolveBars('A', 'aeolian', [[1], [0], [1, 0]]);
+    expect(bars[1].chords[0]).toMatchObject({ name: REST, rest: true });
+    const cells = parseStrumText('D-D-D-D-D-D-D-D-') ?? [];
+    expect(strumsForBeat(bars, cells, false, 0).length).toBeGreaterThan(0);
+    expect(strumsForBeat(bars, cells, false, 4)).toEqual([]); // bar 2 = pause
+    expect(strumsForBeat(bars, cells, false, 10)).toEqual([]); // second half of bar 3
+    expect(strumsForBeat(bars, cells, false, 8).length).toBeGreaterThan(0);
+  });
+  it('block text accepts a dash as rest', () => {
+    const p = parseBlock('Am – \n-\nC G');
+    expect(p.errs).toEqual([]);
+    expect(p.bars[0].chords.map((c) => c.name)).toEqual(['Am', REST]);
+    expect(p.bars[1].chords[0].rest).toBe(true);
+  });
+});

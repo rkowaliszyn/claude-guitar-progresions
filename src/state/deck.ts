@@ -1,7 +1,7 @@
 // The "deck" is what is on the Graj screen: key, mode, progression, strum and tempo.
 import type { DegreesJson, Entry } from '../data/types';
 import { PRESETS, strumFromString, strumToString, type Strum } from '../lib/strums';
-import { collapseNames, parseChord, plToMode, resolveBars, MODES, type BarChords, type BarDegrees, type ModeId } from '../lib/theory';
+import { collapseNames, isRestToken, parseChord, plToMode, resolveBars, MODES, REST, type BarChords, type ChordRef, type BarDegrees, type ModeId } from '../lib/theory';
 
 export interface Deck {
   key: string;
@@ -16,7 +16,7 @@ export interface Deck {
 export function resolveDeck(d: Deck): BarChords[] {
   if (!d.custom) return resolveBars(d.key, d.mode, d.bars);
   return d.custom.bars.map((names) => ({
-    chords: names.map((name) => ({ name, pc: parseChord(name)?.pc ?? 0 })),
+    chords: names.map((name): ChordRef => (isRestToken(name) ? { name: REST, pc: 0, rest: true, roman: 'pauza' } : { name, pc: parseChord(name)?.pc ?? 0 })),
   }));
 }
 
