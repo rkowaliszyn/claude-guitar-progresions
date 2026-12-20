@@ -1,0 +1,91 @@
+[
+  {
+    "id": "01MA87X88JRQSM1524JSEJ1FP7",
+    "date": "2026-12-19",
+    "key": "A",
+    "mode": "eolska",
+    "degrees": [
+      3,
+      1,
+      4,
+      4,
+      3,
+      1,
+      4,
+      7
+    ],
+    "chords": [
+      "C",
+      "Am",
+      "Dm",
+      "Dm",
+      "C",
+      "Am",
+      "Dm",
+      "G"
+    ],
+    "strum": "D-du-udu",
+    "strumName": "Dół, dół, góra",
+    "bpm": 83,
+    "rating": 1,
+    "starred": true,
+    "hasNote": true,
+    "conclusion": "",
+    "updatedAt": "2026-12-19T22:50:41.883Z",
+    "deleted": false
+  },
+  {
+    "id": "01MA89CADH46FFWWYY3PGJN8DP",
+    "date": "2026-12-20",
+    "key": "E",
+    "mode": "jońska",
+    "degrees": [
+      6,
+      1,
+      6,
+      5
+    ],
+    "chords": [
+      "C#m",
+      "E",
+      "C#m",
+      "B"
+    ],
+    "strum": "d-Dud-Du",
+    "strumName": "Akcent na 2 i 4",
+    "bpm": 130,
+    "rating": 1,
+    "starred": true,
+    "hasNote": true,
+    "conclusion": "",
+    "updatedAt": "2026-12-19T23:15:04.923Z",
+    "deleted": false
+  },
+  {
+    "id": "01MA89ENJ6X5VMEMJH5T0K2098",
+    "date": "2026-12-20",
+    "key": "E",
+    "mode": "jońska",
+    "degrees": [
+      1,
+      5,
+      6,
+      4
+    ],
+    "chords": [
+      "E",
+      "B",
+      "C#m",
+      "A"
+    ],
+    "strum": "d-Dud-Du",
+    "strumName": "Akcent na 2 i 4",
+    "bpm": 130,
+    "rating": 1,
+    "starred": true,
+    "hasNote": true,
+    "conclusion": "",
+    "updatedAt": "2026-12-19T23:17:53.253Z",
+    "deleted": false
+  }
+]
