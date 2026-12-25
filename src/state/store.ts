@@ -34,13 +34,13 @@ export interface SyncStatus {
 }
 export type Tab = 'play' | 'history' | 'base';
 
-export const DEFAULT_REPO = import.meta.env.VITE_DATA_REPO || 'rkowaliszyn/claude-guitar-progressions-public-pwa';
+export const DEFAULT_REPO = import.meta.env.VITE_DATA_REPO || 'rkowaliszyn/claude-public-pwa-guitar-progressions';
 export const DEFAULT_DIR = import.meta.env.VITE_DATA_DIR ?? 'data';
-/** Name of this repo before it was renamed. Devices that saved it in their settings are switched over on start. */
-const OLD_REPO = 'rkowaliszyn/claude-guitar-progresions';
+/** Earlier names of this repo. Devices that saved one in their settings are switched over on start. */
+const OLD_REPOS = ['rkowaliszyn/claude-guitar-progresions', 'rkowaliszyn/claude-guitar-progressions-public-pwa'];
 
-/** Point settings saved before the rename at the new name. Branch, folder and sync state stay: it is the same repo. */
-export const renameOldRepo = (s: Settings): Settings => (s.repo === OLD_REPO && DEFAULT_REPO !== OLD_REPO ? { ...s, repo: DEFAULT_REPO } : s);
+/** Point settings saved before a rename at the current name. Branch, folder and sync state stay: it is the same repo. */
+export const renameOldRepo = (s: Settings): Settings => (OLD_REPOS.includes(s.repo) && s.repo !== DEFAULT_REPO ? { ...s, repo: DEFAULT_REPO } : s);
 
 const defaultSettings = (): Settings => ({
   theme: 'dark',

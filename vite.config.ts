@@ -4,7 +4,7 @@ import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 
 // GitHub Pages serves the app under /<repo>/. Override with VITE_BASE=/ for local preview/tests.
-const base = process.env.VITE_BASE || '/claude-guitar-progressions-public-pwa/';
+const base = process.env.VITE_BASE || '/claude-public-pwa-guitar-progressions/';
 
 export default defineConfig({
   base,
