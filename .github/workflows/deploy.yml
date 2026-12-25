@@ -32,7 +32,11 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+      # Address and data repo follow the repository's current name, so a rename only needs a re-run of this workflow.
       - run: npm run build
+        env:
+          VITE_BASE: /${{ github.event.repository.name }}/
+          VITE_DATA_REPO: ${{ github.repository }}
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

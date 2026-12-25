@@ -3,19 +3,19 @@
 PWA dla gitarzysty: losujesz tonację, tryb, progresję i bicie, grasz z metronomem, zapisujesz to, co działa.
 Spec: [`docs/SPEC.md`](docs/SPEC.md) (kopia dokumentu Claude). Vite + React + TypeScript, local-first (IndexedDB), sync do tego repo przez GitHub Contents API.
 
-Adres po wdrożeniu: `https://rkowaliszyn.github.io/claude-guitar-progresions/`
+Adres po wdrożeniu: `https://rkowaliszyn.github.io/claude-guitar-progressions-public-pwa/`
 
 ## Uruchomienie
 
 ```bash
 npm ci
-npm run dev        # http://localhost:5173/claude-guitar-progresions/
+npm run dev        # http://localhost:5173/claude-guitar-progressions-public-pwa/
 npm test           # testy logiki (teoria, bicia, scalanie, sync na fałszywym API GitHuba)
 npm run build      # tsc + vite build -> dist/
 VITE_BASE=/ npm run build && VITE_BASE=/ npx vite preview   # podgląd pod /
 ```
 
-`base` w `vite.config.ts` to `/claude-guitar-progresions/` (GitHub Pages pod podkatalogiem repo). Zmiana nazwy repo: ustaw `VITE_BASE` (np. `/nowa-nazwa/`) oraz `VITE_DATA_REPO` / `VITE_DATA_DIR` (domyślnie `rkowaliszyn/claude-guitar-progresions` i `data`). Repo, gałąź i katalog z danymi można też zmienić w ⚙ bez przebudowy.
+`base` w `vite.config.ts` to `/claude-guitar-progressions-public-pwa/` (GitHub Pages pod podkatalogiem repo). Wdrożenie bierze adres i repo z danymi z aktualnej nazwy repo, więc po zmianie nazwy wystarczy uruchomić ponownie workflow `deploy`. Lokalnie lub pod innym adresem: ustaw `VITE_BASE` (np. `/nowa-nazwa/`) oraz `VITE_DATA_REPO` / `VITE_DATA_DIR` (domyślnie `rkowaliszyn/claude-guitar-progressions-public-pwa` i `data`). Repo, gałąź i katalog z danymi można też zmienić w ⚙ bez przebudowy.
 
 ## Co jest w środku
 
@@ -59,7 +59,7 @@ Spec zostawia otwarte kwestie. Wybrałem tak (łatwo zmienić, daj znać):
 - **Pauza**: w wyborze akordu pierwsza pozycja „– pauza" daje ciszę w tym takcie (lub w połowie/ćwiartce taktu). Metronom gra dalej. W tekście bloków pauzą jest samotny myślnik `-` (np. `Am -`).
 - **Dotknięcie taktu**: gdy gra metronom, dotknięcie taktu przeskakuje do jego początku (od najbliższej miary). Gdy jest zatrzymany, otwiera wybór akordu.
 - **Tap tempo**: nie ma (spec: „Później").
-- **Hosting**: osobne publiczne repo `claude-guitar-progresions`, GitHub Pages z GitHub Actions.
+- **Hosting**: osobne publiczne repo `claude-guitar-progressions-public-pwa`, GitHub Pages z GitHub Actions.
 - **Pełny ekran po ▶**: domyślnie wyłączony (opcja w ⚙). Przycisk „Pełny ekran" przy progresji uruchamia granie.
 - **Zapis na żądanie**: nic nie wyskakuje po Stop. Przycisk „⭐ Zapisz" na ekranie Graj otwiera panel oceny i notatki (👍 zapisuje do Bazy, 👎 odrzuca).
 - **Ręczna edycja progresji zamyka ją 🔒**, żeby Losuj jej nie nadpisał. Zmiana liczby taktów lub unikalnych akordów w panelu losuje nową progresję, nawet gdy jest zamknięta.
